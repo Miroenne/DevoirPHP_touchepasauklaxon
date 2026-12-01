@@ -41,6 +41,7 @@ class TripService extends Service
 
     public function createService(object $trip, ?int $userId = null): bool
     {
+        $this->agenciesCheck($trip->getFromAgencyId(), $trip->getToAgencyId());
 
         if ($this->isExisting($trip) === true) {
             throw new InvalidArgumentException("There's already an existing trip with availables places");
@@ -51,6 +52,8 @@ class TripService extends Service
 
     public function updateService(object $trip, ?int $userId = null): bool
     {
+        $this->agenciesCheck($trip->getFromAgencyId(), $trip->getToAgencyId());
+
         if ($this->isExisting($trip) === true) {
             throw new InvalidArgumentException("There's already an existing trip with availables places");
         }
@@ -147,5 +150,26 @@ class TripService extends Service
             }
         }
         return $result;
+    }
+
+    private function agenciesCheck(int $from, int $to): void
+    {
+        $agencyRepository = new AgencyRepository();
+
+        if ($from === $to) {
+            throw new InvalidArgumentException("Departure agency and arrival agency must be different");
+        }
+
+        $departureAgency = $agencyRepository->findById($from);
+
+        if ($departureAgency === null) {
+            throw new ResourceNotFoundException("Invalid departure agency been selected");
+        }
+
+        $arrivalAgency = $agencyRepository->findById($to);
+
+        if ($arrivalAgency === null) {
+            throw new ResourceNotFoundException("Invalid arrival agency been selected");
+        }
     }
 }

@@ -61,12 +61,28 @@ class ViewController
 
     public function dashboard(): string
     {
-
         $currentUser = $this->userCheck();
 
         return $this->render('dashboard', [
             'trips' => (new TripService())->findAvailablesTripsService(),
             'currentUser' => $currentUser
+        ]);
+    }
+
+    public function modalValidate()
+    {
+
+
+        $flash = $_SESSION['flash'] = ['type' => 'light', 'message' => $_SESSION['flashMessage']];
+        unset($_SESSION['flash']);
+        unset($_SESSION['flashMessage']);
+
+        $currentUser = $this->userCheck();
+
+        return $this->render('dashboard', [
+            'trips' => (new TripService())->findAvailablesTripsService(),
+            'currentUser' => $currentUser,
+            'flash' => $flash
         ]);
     }
 

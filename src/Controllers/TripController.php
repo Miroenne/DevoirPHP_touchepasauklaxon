@@ -12,7 +12,7 @@ use App\Exceptions\{
 };
 use JsonSerializable;
 use App\Models\Trip;
-use App\Services\{TripService, AgencyService};
+use App\Services\{TripService};
 use DateTimeImmutable;
 use RuntimeException;
 
@@ -22,13 +22,12 @@ class TripController extends Controller
 
     protected ExceptionSerialize $serialize;
     protected TripService $tripService;
-    protected AgencyService $agencyService;
+
 
     public function __construct()
     {
         parent::__construct();
         $this->tripService = new TripService;
-        $this->agencyService = new AgencyService;
     }
 
     public function getService(): object
@@ -45,54 +44,17 @@ class TripController extends Controller
         $arrivalTime = $_POST['arrivalTime'];
 
         $departureAt = new DateTimeImmutable($departureDate . $departureTime);
-        $arrvialAt = new DateTimeImmutable($arrivalDate . $arrivalTime);
+        $arrivalAt = new DateTimeImmutable($arrivalDate . $arrivalTime);
 
         $availablePlaces = $_POST['availablePlaces'];
         $totalPlaces = $_POST['totalPlaces'];
-        $authorId = $_POST['userId'] ?? null;
-        $fromAgency = $_POST['fromAgency'];
-        $toAgency = $_POST['toAgency'];
-        $fromAgencyId = null;
-        $toAgencyId = null;
-
-        try {
-            $fromAgencies = $this->agencyService->findByNameService($_POST['fromAgency']);
-
-            foreach ($fromAgencies as $fromAgency) {
-                if (strtolower($fromAgency->getName()) === strtolower($_POST['fromAgency'])) {
-                    $fromAgencyId = $fromAgency->getId();
-                }
-            }
-        } catch (ResourceNotFoundException $e) {
-            $error = $this->serialize->serializeException(
-                'Departure agency (' . $_POST['fromAgency'] . ') not was not found',
-                404
-            );
-
-            return $this->toJson($error);
-        }
-
-        try {
-            $toAgencies = $this->agencyService->findByNameService($_POST['toAgency']);
-
-
-            foreach ($toAgencies as $toAgency) {
-                if (strtolower($toAgency->getName()) === strtolower($_POST['toAgency'])) {
-                    $toAgencyId = $toAgency->getId();
-                }
-            }
-        } catch (ResourceNotFoundException $e) {
-            $error = $this->serialize->serializeException(
-                'Arrival agency (' . $_POST['toAgency'] . ') not was not found',
-                404
-            );
-
-            return $this->toJson($error);
-        }
+        $authorId = $_SESSION['userId'] ?? null;
+        $fromAgencyId = $_POST['fromAgency'];
+        $toAgencyId = $_POST['toAgency'];
 
         $trip = new Trip(
             $departureAt,
-            $arrvialAt,
+            $arrivalAt,
             $availablePlaces,
             $totalPlaces,
             $authorId,
@@ -107,6 +69,13 @@ class TripController extends Controller
                 $e->getMessage(),
                 $e->getStatusCode()
             );
+            return $this->toJson($error);
+        } catch (ResourceNotFoundException $e) {
+            $error = $this->serialize->serializeException(
+                $e->getMessage(),
+                $e->getCode()
+            );
+
             return $this->toJson($error);
         } catch (RuntimeException $e) {
             $error = $this->serialize->serializeException(
@@ -132,50 +101,18 @@ class TripController extends Controller
         $arrivalTime = $_POST['arrivalTime'];
 
         $departureAt = new DateTimeImmutable($departureDate . $departureTime);
-        $arrvialAt = new DateTimeImmutable($arrivalDate . $arrivalTime);
+        $arrivalAt = new DateTimeImmutable($arrivalDate . $arrivalTime);
 
         $availablePlaces = $_POST['availablePlaces'];
         $totalPlaces = $_POST['totalPlaces'];
-        $authorId = $_POST['userId'];
-
-        try {
-            $fromAgencies = $this->agencyService->findByNameService($_POST['fromAgency']);
-
-            foreach ($fromAgencies as $fromAgency) {
-                if (strtolower($fromAgency->getName()) === strtolower($_POST['fromAgency'])) {
-                    $fromAgencyId = $fromAgency->getId();
-                }
-            }
-        } catch (ResourceNotFoundException $e) {
-            $error = $this->serialize->serializeException(
-                'Departure agency (' . $_POST['fromAgency'] . ') not was not found',
-                404
-            );
-
-            return $this->toJson($error);
-        }
-
-        try {
-            $toAgencies = $this->agencyService->findByNameService($_POST['toAgency']);
-
-            foreach ($toAgencies as $toAgency) {
-                if (strtolower($toAgency->getName()) === strtolower($_POST['toAgency'])) {
-                    $toAgencyId = $toAgency->getId();
-                }
-            }
-        } catch (ResourceNotFoundException $e) {
-            $error = $this->serialize->serializeException(
-                'Arrival agency (' . $_POST['toAgency'] . ') not was not found',
-                404
-            );
-
-            return $this->toJson($error);
-        }
+        $authorId = $_SESSION['userId'] ?? null;
+        $fromAgencyId = $_POST['fromAgency'];
+        $toAgencyId = $_POST['toAgency'];
 
         $trip = new Trip(
             id: $tripId,
             departureAt: $departureAt,
-            arrivalAt: $arrvialAt,
+            arrivalAt: $arrivalAt,
             availablePlaces: $availablePlaces,
             totalPlaces: $totalPlaces,
             authorId: $authorId,
@@ -190,6 +127,13 @@ class TripController extends Controller
                 $e->getMessage(),
                 $e->getStatusCode()
             );
+            return $this->toJson($error);
+        } catch (ResourceNotFoundException $e) {
+            $error = $this->serialize->serializeException(
+                $e->getMessage(),
+                $e->getCode()
+            );
+
             return $this->toJson($error);
         } catch (RuntimeException $e) {
             $error = $this->serialize->serializeException(
