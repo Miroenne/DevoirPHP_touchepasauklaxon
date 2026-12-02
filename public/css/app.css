@@ -11876,6 +11876,10 @@ textarea.form-control-lg {
     display: none !important;
   }
 }
+body {
+  padding: 15px 50px;
+}
+
 h1, .h1 {
   font-size: small;
 }
@@ -11894,6 +11898,48 @@ input {
 
 input:hover {
   background-color: #0074c7;
+}
+
+img {
+  height: 15px;
+}
+
+table {
+  width: 90%;
+  text-align: center;
+}
+
+thead,
+tbody {
+  border: 1px solid black;
+}
+
+thead {
+  border-top-left-radius: 10%;
+  border-top-right-radius: 10%;
+}
+
+th,
+td {
+  border-left: 1px solid black;
+}
+
+button {
+  border: none;
+}
+
+tr {
+  width: 80%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+tr.impair {
+  background-color: #eeeeee;
+}
+
+button.pair {
+  background-color: white;
 }
 
 /*# sourceMappingURL=app.css.map */

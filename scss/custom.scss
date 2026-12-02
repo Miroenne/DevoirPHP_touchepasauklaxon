@@ -3,7 +3,8 @@ $secondary: #0074c7;
 
 @import "../vendor/twbs/bootstrap/scss/bootstrap";
 
-h2 {
+body {
+  padding: 15px 50px;
 }
 
 h1 {
@@ -24,4 +25,46 @@ input {
 
 input:hover {
   background-color: $secondary;
+}
+
+img {
+  height: 15px;
+}
+
+table {
+  width: 90%;
+  text-align: center;
+}
+
+thead,
+tbody {
+  border: 1px solid black;
+}
+
+thead {
+  border-top-left-radius: 10%;
+  border-top-right-radius: 10%;
+}
+
+th,
+td {
+  border-left: 1px solid black;
+}
+
+button {
+  border: none;
+}
+
+tr {
+  width: 80%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+tr.impair {
+  background-color: #eeeeee;
+}
+
+button.pair {
+  background-color: white;
 }

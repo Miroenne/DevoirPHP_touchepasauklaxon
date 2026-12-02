@@ -116,7 +116,7 @@ class ViewController
         }
 
 
-        return $this->render('users', [
+        return $this->render('dashboard', [
             'users' => (new UserService())->findAllService($userId),
             'currentUser' => $currentUser
         ]);
