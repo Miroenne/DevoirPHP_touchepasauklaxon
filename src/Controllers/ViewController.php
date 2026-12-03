@@ -65,7 +65,9 @@ class ViewController
 
         return $this->render('dashboard', [
             'trips' => (new TripService())->findAvailablesTripsService(),
-            'currentUser' => $currentUser
+            'agencies' => (new AgencyService())->findAllService(),
+            'currentUser' => $currentUser,
+            'displayType' => 'trips'
         ]);
     }
 
@@ -82,7 +84,8 @@ class ViewController
         return $this->render('dashboard', [
             'trips' => (new TripService())->findAvailablesTripsService(),
             'currentUser' => $currentUser,
-            'flash' => $flash
+            'flash' => $flash,
+            'displayType' => 'trips'
         ]);
     }
 
@@ -118,7 +121,8 @@ class ViewController
 
         return $this->render('dashboard', [
             'users' => (new UserService())->findAllService($userId),
-            'currentUser' => $currentUser
+            'currentUser' => $currentUser,
+            'displayType' => 'users'
         ]);
     }
 
@@ -141,9 +145,11 @@ class ViewController
             return $this->render('error', ['message' => 'Accès réservé aux administrateurs', 'code' => 403]);
         }
 
-        return $this->render('trips', [
+        return $this->render('dashboard', [
             'trips' => (new TripService())->findAllService($userId),
-            'currentUser' => $currentUser
+            'agencies' => (new AgencyService())->findAllService(),
+            'currentUser' => $currentUser,
+            'displayType' => 'trips'
         ]);
     }
 
@@ -166,9 +172,10 @@ class ViewController
             return $this->render('error', ['message' => 'Accès réservé aux administrateurs', 'code' => 403]);
         }
 
-        return $this->render('agencies', [
+        return $this->render('dashboard', [
             'agencies' => (new AgencyService())->findAllService($userId),
-            'currentUser' => $currentUser
+            'currentUser' => $currentUser,
+            'displayType' => 'agencies'
         ]);
     }
 

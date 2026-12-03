@@ -11942,4 +11942,8 @@ button.pair {
   background-color: white;
 }
 
+form > input {
+  background-color: white;
+}
+
 /*# sourceMappingURL=app.css.map */

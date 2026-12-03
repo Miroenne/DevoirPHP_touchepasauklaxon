@@ -26,7 +26,7 @@
             <button type="button" class="btn btn-primary" data-bs-toggle='modal' data-bs-target='#createTrip'>
                 Créer un trajet
             </button>
-            <?php partial('tripModal', [
+            <?php partial('modal', [
                 'id' => 'createTrip',
                 'title' => "Créer d'un trajet",
                 'type' => 'tripCreate'
