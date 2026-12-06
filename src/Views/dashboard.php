@@ -13,6 +13,7 @@ $trips ??= null;
 $users ??= null;
 $agencies ??= null;
 $displayType ??= null;
+$currentUser ??= null;
 
 ?>
 

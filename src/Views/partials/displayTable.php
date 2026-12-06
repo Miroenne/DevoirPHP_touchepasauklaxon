@@ -33,12 +33,21 @@ $_SERVER['REQUEST_URI'] ?? '/';
                 ]);
 
             elseif ($displayType === 'trips'): ?>
-                <?php if ($currentUser !== null): ?>
-                    <h2 class="d-inline col-6 mb-0">Trajets proposés</h2>
-                    <div class="d-inline-block col-6 text-end">
+                <?php
+                $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+                if ($currentUser !== null): ?>
+                    <h2 class="d-inline col-6 mb-0">
                         <?php
-                        $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-                        if (str_contains($path, 'trips')):
+                        if (str_contains($path, 'trips')): ?>
+                            Liste des trajets
+                        <?php else: ?>
+                            Trajets proposés
+                        <?php endif; ?>
+                    </h2>
+                    <div class="d-inline-block col-6 text-end">
+
+                        <?php
+                        if (str_contains($path, 'trips') && $currentUser->getIsAdmin() === true):
                         ?>
                             <button type="button" class="btn btn-primary" data-bs-toggle='modal'
                                 data-bs-target='#tripCreate'>

@@ -73,19 +73,16 @@ class ViewController
 
     public function modalValidate()
     {
-
-
-        $flash = $_SESSION['flash'] = ['type' => 'light', 'message' => $_SESSION['flashMessage']];
-        unset($_SESSION['flash']);
-        unset($_SESSION['flashMessage']);
+        $displayType ??= 'trips';
+        $flash ??= ['type' => 'light', 'message' => 'Trajet ajouter avec succès'];
 
         $currentUser = $this->userCheck();
 
         return $this->render('dashboard', [
             'trips' => (new TripService())->findAvailablesTripsService(),
             'currentUser' => $currentUser,
-            'flash' => $flash,
-            'displayType' => 'trips'
+            'flash' => ['type' => 'light', 'message' => $flash],
+            'displayType' => $displayType
         ]);
     }
 
@@ -104,20 +101,26 @@ class ViewController
         $currentUser = $this->userCheck();
 
         if ($currentUser === null) {
-            http_response_code(401);
-            return $this->render('error', [
-                'message' => 'Vous devez être connecté',
-                'code' => 401
+            return $this->render('dashboard', [
+                'flash' => ['type' => 'light', 'message' => 'Vous devez être connecté pour voir les utilisateurs.'],
+                'trips' => (new TripService())->findAvailablesTripsService(),
+                'displayType' => 'trips'
             ]);
         }
 
         $userId = $currentUser->getId();
 
         if ($currentUser->getIsAdmin() !== true) {
-            http_response_code(403);
-            return $this->render('error', ['message' => 'Accès réservé aux administrateurs', 'code' => 403]);
+            return $this->render('dashboard', [
+                'flash' => [
+                    'type' => 'light',
+                    'message' => 'Accès réservé aux administrateurs.'
+                ],
+                'currentUser' => $currentUser,
+                'trips' => (new TripService())->findAvailablesTripsService(),
+                'displayType' => 'trips'
+            ]);
         }
-
 
         return $this->render('dashboard', [
             'users' => (new UserService())->findAllService($userId),
@@ -131,18 +134,25 @@ class ViewController
         $currentUser = $this->userCheck();
 
         if ($currentUser === null) {
-            http_response_code(401);
-            return $this->render('error', [
-                'message' => 'Vous devez être connecté',
-                'code' => 401
+            return $this->render('dashboard', [
+                'flash' => ['type' => 'light', 'message' => 'Vous devez être connecté pour voir les trajets.'],
+                'trips' => (new TripService())->findAvailablesTripsService(),
+                'displayType' => 'trips'
             ]);
         }
 
         $userId = $currentUser->getId();
 
         if ($currentUser->getIsAdmin() !== true) {
-            http_response_code(403);
-            return $this->render('error', ['message' => 'Accès réservé aux administrateurs', 'code' => 403]);
+            return $this->render('dashboard', [
+                'flash' => [
+                    'type' => 'light',
+                    'message' => 'Accès réservé aux administrateurs.'
+                ],
+                'currentUser' => $currentUser,
+                'trips' => (new TripService())->findAvailablesTripsService(),
+                'displayType' => 'trips'
+            ]);
         }
 
         return $this->render('dashboard', [
@@ -158,18 +168,25 @@ class ViewController
         $currentUser = $this->userCheck();
 
         if ($currentUser === null) {
-            http_response_code(401);
-            return $this->render('error', [
-                'message' => 'Vous devez être connecté',
-                'code' => 401
+            return $this->render('dashboard', [
+                'flash' => ['type' => 'light', 'message' => 'Vous devez être connecté pour voir les agences.'],
+                'trips' => (new TripService())->findAvailablesTripsService(),
+                'displayType' => 'trips'
             ]);
         }
 
         $userId = $currentUser->getId();
 
         if ($currentUser->getIsAdmin() !== true) {
-            http_response_code(403);
-            return $this->render('error', ['message' => 'Accès réservé aux administrateurs', 'code' => 403]);
+            return $this->render('dashboard', [
+                'flash' => [
+                    'type' => 'light',
+                    'message' => 'Accès réservé aux administrateurs.'
+                ],
+                'currentUser' => $currentUser,
+                'trips' => (new TripService())->findAvailablesTripsService(),
+                'displayType' => 'trips'
+            ]);
         }
 
         return $this->render('dashboard', [
