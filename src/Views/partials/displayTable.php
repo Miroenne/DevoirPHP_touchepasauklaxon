@@ -166,8 +166,7 @@ $_SERVER['REQUEST_URI'] ?? '/';
                                 <?php partial('modal', [
                                     'id' => 'tripInfo-' . $trip->trip->getId(),
                                     'type' => 'info',
-                                    'author' => $trip->author,
-                                    'places' => $trip->trip->getTotalPlaces()
+                                    'trip' => $trip
                                 ]);
                                 if ($currentUser->getId() === $trip->trip->getAuthorId() || $currentUser->getIsAdmin()): ?>
                                     <button type="button" class="<?= $lineNb % 2 === 0 ? 'pair' : 'impair' ?>" data-bs-toggle='modal'
@@ -177,6 +176,10 @@ $_SERVER['REQUEST_URI'] ?? '/';
                                     <?php partial('modal', [
                                         'id' => 'tripUpdate-' . $trip->trip->getId(),
                                         'type' => "tripUpdate",
+                                        'trip' => $trip,
+                                        'agencies' => $agencies,
+                                        'author' => $currentUser,
+                                        'action' => '/trips'
 
                                     ]); ?>
                                     <form action="/deleteTrip" method='POST' class="d-inline-block">

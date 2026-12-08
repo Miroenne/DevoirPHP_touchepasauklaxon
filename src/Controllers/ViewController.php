@@ -11,7 +11,7 @@ use App\Exceptions\{
     InvalidCredentialsException,
     ExceptionSerialize
 };
-use App\Models\User;
+use App\Models\{User, Trip, Agency};
 
 class ViewController
 {
@@ -73,10 +73,27 @@ class ViewController
 
     public function modalValidate()
     {
-        $displayType ??= 'trips';
-        $flash ??= ['type' => 'light', 'message' => 'Trajet ajouter avec succès'];
-
         $currentUser = $this->userCheck();
+        $displayType = $_POST['displayType'];
+        $flash = $_POST['flash'];
+        $service = '';
+
+        if ($_POST['data'] === 'trips') {
+            $trip = new Trip(
+                id: is_null($_POST['tripId']) ? null : $_POST['tripId'],
+                authorId: $_POST['authorId'],
+                fromAgencyId: $_POST['fromAgency'],
+                toAgencyId: $_POST['toAgency'],
+                departureAt: $_POST['departureAt'],
+                arrivalAt: $_POST['arrivalAt'],
+                totalPlaces: $_POST['totalPlaces'],
+                availablePlaces: $_POST['availablePlaces'],
+            );
+
+            $service = new TripService();
+            $service->createService();
+        }
+
 
         return $this->render('dashboard', [
             'trips' => (new TripService())->findAvailablesTripsService(),
