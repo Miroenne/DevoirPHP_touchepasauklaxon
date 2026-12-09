@@ -28,7 +28,6 @@ $_SERVER['REQUEST_URI'] ?? '/';
 
                 partial('modal', [
                     'id' => 'userCreate',
-                    'action' => "/users",
                     'type' => 'userCreate'
                 ]);
 
@@ -56,10 +55,10 @@ $_SERVER['REQUEST_URI'] ?? '/';
                         <?php
                             partial('modal', [
                                 'id' => 'tripCreate',
-                                'action' => "/trips",
                                 'type' => 'tripCreate',
                                 'author' => $currentUser,
                                 'agencies' => $agencies,
+                                'action' => '/tripModal'
                             ]);
                         endif; ?>
                     </div>
@@ -179,7 +178,7 @@ $_SERVER['REQUEST_URI'] ?? '/';
                                         'trip' => $trip,
                                         'agencies' => $agencies,
                                         'author' => $currentUser,
-                                        'action' => '/trips'
+                                        'action' => '/tripModal'
 
                                     ]); ?>
                                     <form action="/deleteTrip" method='POST' class="d-inline-block">

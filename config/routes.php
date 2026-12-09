@@ -40,5 +40,5 @@ return [
     ['GET', '/error', [ViewController::class, 'error'], [], 'html'],
     ['POST', '/login', [ViewController::class, 'loginSubmit'], [], 'html'],
     ['POST', '/logout', [ViewController::class, 'logoutSubmit'],    ['auth', 'csrf'], 'html'],
-    ['POST', '/modal', [ViewController::class, 'modalValidate'], ['auth', 'csrf'], 'html']
+    ['POST', '/tripModal', [ViewController::class, 'tripModalValidate'], ['auth', 'csrf'], 'html']
 ];

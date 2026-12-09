@@ -103,7 +103,7 @@ $tripArrivalAgency ??= null;
                         <div class="container text-center mt-3">
                             <div class="container w-75 text-start">
                                 <label class="form-label" for="totalPlaces">Total de places</label>
-                                <input type="text" class="form-control" <?= $trip ? 'disabled' : '' ?> id="totalPlace" name="totalPlace"
+                                <input type="text" class="form-control" <?= $trip ? 'readonly' : '' ?> id="totalPlaces" name="totalPlaces"
                                     value="<?=
                                             $trip ? htmlspecialchars($trip->trip->getTotalPlaces()) : '';
                                             ?>">
@@ -111,31 +111,17 @@ $tripArrivalAgency ??= null;
                         </div>
                         <div class="container text-center mt-3">
                             <div class="container w-75 text-start">
-                                <label class="form-label" for="availablePlace">Places disponibles</label>
-                                <input type="text" class="form-control" id="availablePlace" name="availablePlace"
+                                <label class="form-label" for="availablePlaces">Places disponibles</label>
+                                <input type="text" class="form-control" id="availablePlaces" name="availablePlaces"
                                     value="<?= $trip ? htmlspecialchars($trip->trip->getAvailablePlaces()) : '' ?>">
                             </div>
                         </div>
-                        <input type="hidden" value="
-                        <?= $author ? htmlspecialchars($author->getId()) : null ?>" name="authorId">
-                        <input type="hidden" value="<?= htmlspecialchars($author->getId()) ?>" name="authorId">
-                        <input type="hidden" value="<?= htmlspecialchars($_SESSION['csrfToken']) ?>" name="crsfToken">
-                        <input type="hidden" value="<?php
-                                                    if ($type === 'tripCreate') {
-                                                        $flash = ['type' => 'light', 'message' => 'Trajet créé avec succès'];
-                                                    } elseif ($type === 'tripUpdate') {
-                                                        $flash =  ['type' => 'light', 'message' => 'Trajet mis à jour avec succès'];
-                                                    }
-                                                    ?>" name="flash">
+                        <input type="hidden" value="<?= $author ? htmlspecialchars($author->getId()) : null ?>" name="authorId">
+                        <input type="hidden" value="<?= htmlspecialchars($_SESSION['csrfToken']) ?>" name="csrf_token">
+                        <input type="hidden" value="<?php if ($type === 'tripCreate'): ?>Trajet créé avec succès<?php elseif ($type === 'tripUpdate'): ?>Trajet mis à jour avec succès<?php endif; ?>" name="flashMessage">
                         <input type="hidden" name="displayType" value="trips">
-                        <input type="hidden" name="data" value="<?php
-                                                                $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-                                                                if (str_contains($path, 'trips')): ?>
-                            trips
-                            <? else: ?>
-                              availableTrips
-                            <?php endif; ?> ">
-                        <input type="hidden" name="tripId" value='<?= $trip ? $trip->trip->getId() : null ?>'>
+                        <input type="hidden" name="data" value="<?php if ($author->getIsAdmin() === true): ?>trips<?php endif; ?>">
+                        <input type="text" name="tripId" value='<?= $trip === null ? null : htmlspecialchars($trip->trip->getId()) ?>'>
                         <div class="container text-center mt-4">
                             <button class="btn btn-primary" type="submit">Valider</button>
                         </div>

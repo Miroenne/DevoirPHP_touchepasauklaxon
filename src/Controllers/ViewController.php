@@ -12,6 +12,7 @@ use App\Exceptions\{
     ExceptionSerialize
 };
 use App\Models\{User, Trip, Agency};
+use DateTimeImmutable;
 
 class ViewController
 {
@@ -71,34 +72,47 @@ class ViewController
         ]);
     }
 
-    public function modalValidate()
+    public function tripModalValidate()
     {
         $currentUser = $this->userCheck();
         $displayType = $_POST['displayType'];
-        $flash = $_POST['flash'];
         $service = '';
 
-        if ($_POST['data'] === 'trips') {
-            $trip = new Trip(
-                id: is_null($_POST['tripId']) ? null : $_POST['tripId'],
-                authorId: $_POST['authorId'],
-                fromAgencyId: $_POST['fromAgency'],
-                toAgencyId: $_POST['toAgency'],
-                departureAt: $_POST['departureAt'],
-                arrivalAt: $_POST['arrivalAt'],
-                totalPlaces: $_POST['totalPlaces'],
-                availablePlaces: $_POST['availablePlaces'],
-            );
 
-            $service = new TripService();
-            $service->createService();
+        $trip = new Trip(
+            id: (int) $_POST['tripId'],
+            authorId: $_POST['authorId'],
+            fromAgencyId: $_POST['fromAgency'],
+            toAgencyId: $_POST['toAgency'],
+            departureAt: new DateTimeImmutable($_POST['departureAt']),
+            arrivalAt: new DateTimeImmutable($_POST['arrivalAt']),
+            totalPlaces: (int) $_POST['totalPlaces'],
+            availablePlaces: (int) $_POST['availablePlaces'],
+        );
+
+        $service = new TripService();
+        if ($_POST['tripId'] === '') {
+            $service->createService($trip, $currentUser->getId());
+        } else {
+            $service->updateService($trip, $currentUser->getId());
         }
 
+
+
+
+        if ($_POST['data'] === 'trips') {
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAllService(),
+                'currentUser' => $currentUser,
+                'flash' => ['type' => 'light', 'message' => $_POST['flashMessage']],
+                'displayType' => $displayType
+            ]);
+        }
 
         return $this->render('dashboard', [
             'trips' => (new TripService())->findAvailablesTripsService(),
             'currentUser' => $currentUser,
-            'flash' => ['type' => 'light', 'message' => $flash],
+            'flash' => ['type' => 'light', 'message' => $_POST['flashMessage']],
             'displayType' => $displayType
         ]);
     }
@@ -119,7 +133,7 @@ class ViewController
 
         if ($currentUser === null) {
             return $this->render('dashboard', [
-                'flash' => ['type' => 'light', 'message' => 'Vous devez être connecté pour voir les utilisateurs.'],
+                'flash' => ['type' => 'light', 'message' => 'Vous devez être connecté pour consulter la liste des utilisateurs.'],
                 'trips' => (new TripService())->findAvailablesTripsService(),
                 'displayType' => 'trips'
             ]);
@@ -152,7 +166,7 @@ class ViewController
 
         if ($currentUser === null) {
             return $this->render('dashboard', [
-                'flash' => ['type' => 'light', 'message' => 'Vous devez être connecté pour voir les trajets.'],
+                'flash' => ['type' => 'light', 'message' => "Vous devez être connecté pour consulter l'ensemble des trajets."],
                 'trips' => (new TripService())->findAvailablesTripsService(),
                 'displayType' => 'trips'
             ]);
@@ -186,7 +200,7 @@ class ViewController
 
         if ($currentUser === null) {
             return $this->render('dashboard', [
-                'flash' => ['type' => 'light', 'message' => 'Vous devez être connecté pour voir les agences.'],
+                'flash' => ['type' => 'light', 'message' => 'Vous devez être connecté pour consulter la liste des agences.'],
                 'trips' => (new TripService())->findAvailablesTripsService(),
                 'displayType' => 'trips'
             ]);
