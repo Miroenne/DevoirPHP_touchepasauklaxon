@@ -33,7 +33,7 @@ abstract class Repository
         $result = $stmt->execute($data);
 
         if ($result) {
-            echo $this->pdo->lastInsertId();
+            $this->pdo->lastInsertId();
         }
 
         return $result;

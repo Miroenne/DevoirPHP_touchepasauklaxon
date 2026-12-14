@@ -3,12 +3,14 @@
 /**
  * @var \App\Models\User|null               $currentUser
  * @var string                              $displayType
+ * @var string                              $caption
  * @var list<\App\Models\User>|null         $users
  * @var list<\App\Models\Agency>|null       $agencies
  * @var list<\App\DTO\TripDetails>|null     $trips
  */
 
 $_SERVER['REQUEST_URI'] ?? '/';
+$caption ??= '';
 
 ?>
 
@@ -36,12 +38,7 @@ $_SERVER['REQUEST_URI'] ?? '/';
                 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
                 if ($currentUser !== null): ?>
                     <h2 class="d-inline col-6 mb-0">
-                        <?php
-                        if (str_contains($path, 'trips')): ?>
-                            Liste des trajets
-                        <?php else: ?>
-                            Trajets proposés
-                        <?php endif; ?>
+                        <?= htmlspecialchars($caption)  ?>
                     </h2>
                     <div class="d-inline-block col-6 text-end">
 
@@ -69,9 +66,18 @@ $_SERVER['REQUEST_URI'] ?? '/';
                 <h2 class="d-inline col-6">Liste des agences</h2>
                 <div class="d-inline-block col-6 text-end">
                     <button type="button" class="btn btn-primary" data-bs-toggle='modal'
-                        data-bs-target='#userCreate'>
+                        data-bs-target='#agencyCreate'>
                         Ajouter une agence
                     </button>
+                    <?php
+                    partial('modal', [
+                        'id' => 'agencyCreate',
+                        'type' => 'agencyCreate',
+                        'author' => $currentUser,
+                        'agencies' => $agencies,
+                        'action' => '/agencyModal'
+                    ]);
+                    ?>
                 </div>
             <?php endif; ?>
         </div>
@@ -182,8 +188,11 @@ $_SERVER['REQUEST_URI'] ?? '/';
 
                                     ]); ?>
                                     <form action="/deleteTrip" method='POST' class="d-inline-block">
+                                        <input type="hidden" name="tripId" value=<?= $trip->trip->getId() ?>>
+                                        <input type="hidden" name="userId" value="<?= htmlspecialchars($_SESSION['userId']) ?>">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrfToken']) ?>">
                                         <button type="submit" class="<?= $lineNb % 2 === 0 ? 'pair' : 'impair' ?>">
-                                            <input type="hidden" name="id" value=<?= $trip->trip->getId() ?>>
+
                                             <img src="/img/poubelle.png" alt="Trash icon">
                                         </button>
                                     </form>
@@ -202,12 +211,15 @@ $_SERVER['REQUEST_URI'] ?? '/';
                     <td class="col-2"><?= htmlspecialchars($agency->getName()) ?></td>
                     <td class="container col-2">
                         <button type="button" class="<?= $lineNb % 2 === 0 ? 'pair' : 'impair' ?>" data-bs-toggle='modal'
-                            data-bs-target='#tripUpdate-<?= htmlspecialchars($agency->getId()) ?>'>
+                            data-bs-target='#agencyUpdate-<?= htmlspecialchars($agency->getId()) ?>'>
                             <img src="/img/ecrivez.png" alt="Modification icon">
                         </button>
                         <?php partial('modal', [
-                            'id' => 'tripUpdate-' . $agency->getId(),
-                            'type' => "tripUpdate",
+                            'id' => 'agencyUpdate-' . $agency->getId(),
+                            'type' => "agencyUpdate",
+                            'author' => $currentUser,
+                            'agency' => $agency,
+                            'action' => '/agencyModal'
 
                         ]); ?>
                         <form action="/deleteTrip" method='POST' class="d-inline-block ms-2">

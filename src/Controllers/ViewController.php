@@ -68,16 +68,24 @@ class ViewController
             'trips' => (new TripService())->findAvailablesTripsService(),
             'agencies' => (new AgencyService())->findAllService(),
             'currentUser' => $currentUser,
-            'displayType' => 'trips'
+            'displayType' => 'trips',
+            'caption' => 'Trajets proposés'
         ]);
     }
 
-    public function tripModalValidate()
+    public function tripModalValidate(): string
     {
         $currentUser = $this->userCheck();
         $displayType = $_POST['displayType'];
-        $service = '';
 
+        if (!$currentUser) {
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAvailablesTripsService(),
+                'currentUser' => $currentUser,
+                'flash' => ['type' => 'light', 'message' => 'Une connexion est requise'],
+                'displayType' => $displayType,
+            ]);
+        }
 
         $trip = new Trip(
             id: (int) $_POST['tripId'],
@@ -105,7 +113,8 @@ class ViewController
                 'trips' => (new TripService())->findAllService(),
                 'currentUser' => $currentUser,
                 'flash' => ['type' => 'light', 'message' => $_POST['flashMessage']],
-                'displayType' => $displayType
+                'displayType' => $displayType,
+                'caption' => 'Liste des trajets'
             ]);
         }
 
@@ -113,8 +122,192 @@ class ViewController
             'trips' => (new TripService())->findAvailablesTripsService(),
             'currentUser' => $currentUser,
             'flash' => ['type' => 'light', 'message' => $_POST['flashMessage']],
-            'displayType' => $displayType
+            'displayType' => $displayType,
+            'caption' => 'Trajets proposés'
         ]);
+    }
+
+    public function agencyModalValidate(): string
+    {
+        $currentUser = $this->userCheck();
+
+        if (!$currentUser) {
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAvailablesTripsService(),
+                'currentUser' => $currentUser,
+                'flash' => ['type' => 'light', 'message' => 'Une connexion est requise'],
+                'displayType' => 'trips',
+            ]);
+        }
+
+        $agency = new Agency(
+            id: (int) $_POST['agencyId'],
+            name: $_POST['agencyName']
+        );
+
+        if ($currentUser->getIsAdmin() !== true) {
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAvailablesTripsService(),
+                'currentUser' => $currentUser,
+                'flash' => ['type' => 'light', 'message' => 'Action réservé aux administrateurs'],
+                'displayType' => 'trips',
+            ]);
+        }
+
+        if (!$_POST['create']) {
+            try {
+                (new AgencyService)->updateService($agency, $currentUser->getId());
+
+                return $this->render('dashboard', [
+                    'agencies' => (new AgencyService())->findAllService($currentUser->getId()),
+                    'currentUser' => $currentUser,
+                    'flash' => ['type' => 'light', 'message' => $_POST['flashMessage']],
+                    'displayType' => 'agencies',
+                ]);
+            } catch (UnthorizedException $e) {
+                return $this->render('dashboard', [
+                    'trips' => (new TripService())->findAllService($currentUser->getId()),
+                    'agencies' => (new AgencyService())->findAllService(),
+                    'currentUser' => $currentUser,
+                    'displayType' => 'trips',
+                    'caption' => "Liste des trajets",
+                    'flash' => [
+                        'type' => 'light',
+                        'message' => 'Connexion requise'
+                    ]
+                ]);
+            } catch (ForbiddenException $e) {
+                return $this->render('dashboard', [
+                    'trips' => (new TripService())->findAllService($currentUser->getId()),
+                    'agencies' => (new AgencyService())->findAllService(),
+                    'currentUser' => $currentUser,
+                    'displayType' => 'trips',
+                    'caption' => "Liste des trajets",
+                    'flash' => [
+                        'type' => 'light',
+                        'message' => "Réservé à l'auteur du trajet ou aux administrateurs"
+                    ]
+                ]);
+            } catch (InvalidArgumentException $e) {
+                return $this->render('dashboard', [
+                    'trips' => (new TripService())->findAllService($currentUser->getId()),
+                    'agencies' => (new AgencyService())->findAllService(),
+                    'currentUser' => $currentUser,
+                    'displayType' => 'trips',
+                    'caption' => "Liste des trajets",
+                    'flash' => [
+                        'type' => 'light',
+                        'message' => 'Trajet introuvable, suppression impossible'
+                    ]
+                ]);
+            } catch (ResourceNotFoundException $e) {
+                return $this->render('dashboard', [
+                    'trips' => (new TripService())->findAllService($currentUser->getId()),
+                    'agencies' => (new AgencyService())->findAllService(),
+                    'currentUser' => $currentUser,
+                    'displayType' => 'trips',
+                    'caption' => "Liste des trajets",
+                    'flash' => [
+                        'type' => 'light',
+                        'message' => 'Trajet introuvable, suppression impossible'
+                    ]
+                ]);
+            } catch (\RuntimeException $e) {
+                return $this->render('dashboard', [
+                    'trips' => (new TripService())->findAllService($currentUser->getId()),
+                    'agencies' => (new AgencyService())->findAllService(),
+                    'currentUser' => $currentUser,
+                    'displayType' => 'trips',
+                    'caption' => "Liste des trajets",
+                    'flash' => [
+                        'type' => 'light',
+                        'message' => 'Trajet introuvable, suppression impossible'
+                    ]
+                ]);
+            }
+        }
+
+        try {
+            (new AgencyService)->createService($agency, $currentUser->getId());
+            return $this->render('dashboard', [
+                'agencies' => (new AgencyService())->findAllService($currentUser->getId()),
+                'currentUser' => $currentUser,
+                'flash' => ['type' => 'light', 'message' => $_POST['flashMessage']],
+                'displayType' => 'agencies',
+            ]);
+        } catch (InvalidCredentialsException $e) {
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAllService($currentUser->getId()),
+                'agencies' => (new AgencyService())->findAllService(),
+                'currentUser' => $currentUser,
+                'displayType' => 'trips',
+                'caption' => "Liste des trajets",
+                'flash' => [
+                    'type' => 'light',
+                    'message' => 'Trajet introuvable, suppression impossible'
+                ]
+            ]);
+        } catch (UnthorizedException $e) {
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAllService($currentUser->getId()),
+                'agencies' => (new AgencyService())->findAllService(),
+                'currentUser' => $currentUser,
+                'displayType' => 'trips',
+                'caption' => "Liste des trajets",
+                'flash' => [
+                    'type' => 'light',
+                    'message' => 'Connexion requise'
+                ]
+            ]);
+        } catch (ForbiddenException $e) {
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAllService($currentUser->getId()),
+                'agencies' => (new AgencyService())->findAllService(),
+                'currentUser' => $currentUser,
+                'displayType' => 'trips',
+                'caption' => "Liste des trajets",
+                'flash' => [
+                    'type' => 'light',
+                    'message' => "Réservé à l'auteur du trajet ou aux administrateurs"
+                ]
+            ]);
+        } catch (InvalidArgumentException $e) {
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAllService($currentUser->getId()),
+                'agencies' => (new AgencyService())->findAllService(),
+                'currentUser' => $currentUser,
+                'displayType' => 'trips',
+                'caption' => "Liste des trajets",
+                'flash' => [
+                    'type' => 'light',
+                    'message' => 'Trajet introuvable, suppression impossible'
+                ]
+            ]);
+        } catch (ResourceNotFoundException $e) {
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAllService($currentUser->getId()),
+                'agencies' => (new AgencyService())->findAllService(),
+                'currentUser' => $currentUser,
+                'displayType' => 'trips',
+                'caption' => "Liste des trajets",
+                'flash' => [
+                    'type' => 'light',
+                    'message' => 'Trajet introuvable, suppression impossible'
+                ]
+            ]);
+        } catch (\RuntimeException $e) {
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAllService($currentUser->getId()),
+                'agencies' => (new AgencyService())->findAllService(),
+                'currentUser' => $currentUser,
+                'displayType' => 'trips',
+                'caption' => "Liste des trajets",
+                'flash' => [
+                    'type' => 'light',
+                    'message' => 'Trajet introuvable, suppression impossible'
+                ]
+            ]);
+        }
     }
 
     public function test(): string
@@ -168,7 +361,8 @@ class ViewController
             return $this->render('dashboard', [
                 'flash' => ['type' => 'light', 'message' => "Vous devez être connecté pour consulter l'ensemble des trajets."],
                 'trips' => (new TripService())->findAvailablesTripsService(),
-                'displayType' => 'trips'
+                'displayType' => 'trips',
+                'caption' => 'Trajets proposés'
             ]);
         }
 
@@ -182,7 +376,8 @@ class ViewController
                 ],
                 'currentUser' => $currentUser,
                 'trips' => (new TripService())->findAvailablesTripsService(),
-                'displayType' => 'trips'
+                'displayType' => 'trips',
+                'caption' => 'Trajets proposés'
             ]);
         }
 
@@ -190,7 +385,8 @@ class ViewController
             'trips' => (new TripService())->findAllService($userId),
             'agencies' => (new AgencyService())->findAllService(),
             'currentUser' => $currentUser,
-            'displayType' => 'trips'
+            'displayType' => 'trips',
+            'caption' => "Liste des trajets"
         ]);
     }
 
@@ -271,5 +467,75 @@ class ViewController
         session_destroy();
         header('Location: /');
         exit;
+    }
+
+    public function deleteTrip(): string
+    {
+        $currentUser = $this->userCheck();
+
+        if ($currentUser->getIsAdmin() !== true) {
+            return $this->render('dashboard', [
+                'flash' => [
+                    'type' => 'light',
+                    'message' => 'Accès réservé aux administrateurs.'
+                ],
+                'currentUser' => $currentUser,
+                'trips' => (new TripService())->findAvailablesTripsService(),
+                'displayType' => 'trips',
+                'caption' => 'Trajets proposés'
+            ]);
+        }
+
+        try {
+            $deletedTrip = (new TripService())->deleteService($_POST['tripId'], 5 /*$currentUser->getId()*/);
+
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAllService($currentUser->getId()),
+                'agencies' => (new AgencyService())->findAllService(),
+                'currentUser' => $currentUser,
+                'displayType' => 'trips',
+                'caption' => "Liste des trajets",
+                'flash' => [
+                    'type' => 'light',
+                    'message' => 'Trajet supprimé avec succès'
+                ]
+            ]);
+        } catch (UnthorizedException $e) {
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAllService($currentUser->getId()),
+                'agencies' => (new AgencyService())->findAllService(),
+                'currentUser' => $currentUser,
+                'displayType' => 'trips',
+                'caption' => "Liste des trajets",
+                'flash' => [
+                    'type' => 'light',
+                    'message' => 'Connexion requise'
+                ]
+            ]);
+        } catch (ForbiddenException $e) {
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAllService($currentUser->getId()),
+                'agencies' => (new AgencyService())->findAllService(),
+                'currentUser' => $currentUser,
+                'displayType' => 'trips',
+                'caption' => "Liste des trajets",
+                'flash' => [
+                    'type' => 'light',
+                    'message' => "Réservé à l'auteur du trajet ou aux administrateurs"
+                ]
+            ]);
+        } catch (ResourceNotFoundException $e) {
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAllService($currentUser->getId()),
+                'agencies' => (new AgencyService())->findAllService(),
+                'currentUser' => $currentUser,
+                'displayType' => 'trips',
+                'caption' => "Liste des trajets",
+                'flash' => [
+                    'type' => 'light',
+                    'message' => 'Trajet introuvable, suppression impossible'
+                ]
+            ]);
+        }
     }
 }

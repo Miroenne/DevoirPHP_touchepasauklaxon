@@ -4,6 +4,7 @@
  * @var string                          $id
  * @var string                          $type
  * @var string                          $action
+ * @var \App\Models\Agency              $agency
  * @var \App\Models\User                $author
  * @var int                             $places
  * @var list<\App\Models\Agency>        $agencies
@@ -16,6 +17,7 @@ $action ??= '';
 $author ??= null;
 $places ??= 0;
 $agencies ??= [];
+$agency ??= null;
 $trip ??= null;
 $tripDepartureAgency ??= null;
 $tripArrivalAgency ??= null;
@@ -120,8 +122,8 @@ $tripArrivalAgency ??= null;
                         <input type="hidden" value="<?= htmlspecialchars($_SESSION['csrfToken']) ?>" name="csrf_token">
                         <input type="hidden" value="<?php if ($type === 'tripCreate'): ?>Trajet créé avec succès<?php elseif ($type === 'tripUpdate'): ?>Trajet mis à jour avec succès<?php endif; ?>" name="flashMessage">
                         <input type="hidden" name="displayType" value="trips">
-                        <input type="hidden" name="data" value="<?php if ($author->getIsAdmin() === true): ?>trips<?php endif; ?>">
-                        <input type="text" name="tripId" value='<?= $trip === null ? null : htmlspecialchars($trip->trip->getId()) ?>'>
+                        <input type="hidden" name="data" value="<?php if ($author !== null && $author->getIsAdmin() === true): ?>trips<?php endif; ?>">
+                        <input type="hidden" name="tripId" value='<?= $trip === null ? null : htmlspecialchars($trip->trip->getId()) ?>'>
                         <div class="container text-center mt-4">
                             <button class="btn btn-primary" type="submit">Valider</button>
                         </div>
@@ -157,7 +159,25 @@ $tripArrivalAgency ??= null;
                             <button type="submit">Valider</button>
                         </div>
                     </form>
-
+                <?php elseif ($type === 'agencyCreate' || $type === 'agencyUpdate'): ?>
+                    <form action="<?= htmlspecialchars($action) ?>" method="post" class="text-center">
+                        <div class="container text-center mt-3">
+                            <div class="container w-75 text-start">
+                                <label for="agencyName">Nom de l'agence</label>
+                                <input type="text" class="form-control" id="agencyName"
+                                    name="agencyName" value="<?= $agency ? htmlspecialchars($agency->getName()) : '' ?>">
+                            </div>
+                        </div>
+                        <input type="hidden" name="agencyId" value="<?= $agency ? htmlspecialchars($agency->getId()) : null ?>">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrfToken']) ?>">
+                        <input type="hidden" name="displayType" value="agencies">
+                        <input type="hidden" name="create" value="<?= $type === 'agencyCreate' ? true : false ?>">
+                        <input type="hidden" name="flashMessage"
+                            value="<?php if ($type === 'agencyCreate'): ?>Agence ajoutée avec succès<?php elseif ($type === 'agencyUpdate'): ?>Agence mise à jour avec succès<?php endif; ?>">
+                        <div class="container text-center mt-4">
+                            <button class="btn btn-primary" type="submit">Valider</button>
+                        </div>
+                    </form>
                 <?php endif; ?>
             </div>
         </div>

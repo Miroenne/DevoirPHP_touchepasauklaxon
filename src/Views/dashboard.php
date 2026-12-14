@@ -7,6 +7,7 @@
  * @var \App\Models\User|null               $currentUser
  * @var array                               $flash
  * @var string                              $displayType
+ * @var string                              $caption
  */
 
 $trips ??= null;
@@ -14,6 +15,7 @@ $users ??= null;
 $agencies ??= null;
 $displayType ??= null;
 $currentUser ??= null;
+$caption ??= null;
 
 ?>
 
@@ -51,7 +53,8 @@ $currentUser ??= null;
             'trips' => $trips,
             'users' => $users,
             'agencies' => $agencies,
-            'displayType' => $displayType
+            'displayType' => $displayType,
+            'caption' => $caption
         ]);
 
         ?>
