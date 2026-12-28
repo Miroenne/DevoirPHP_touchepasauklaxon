@@ -41,5 +41,7 @@ return [
     ['POST', '/login', [ViewController::class, 'loginSubmit'], [], 'html'],
     ['POST', '/logout', [ViewController::class, 'logoutSubmit'],    ['auth', 'csrf'], 'html'],
     ['POST', '/tripModal', [ViewController::class, 'tripModalValidate'], ['auth', 'csrf'], 'html'],
-    ['POST', '/deleteTrip', [ViewController::class, 'deleteTrip'], ['auth', 'csrf'], 'html']
+    ['POST', '/deleteTrip', [ViewController::class, 'deleteTrip'], ['auth', 'csrf'], 'html'],
+    ['POST', '/agencyModal', [ViewController::class, 'agencyModalValidate'], ['auth', 'csrf'], 'html'],
+    ['POST', '/deleteAgency', [ViewController::class, 'deleteAgency'], ['auth', 'csrf'], 'html']
 ];

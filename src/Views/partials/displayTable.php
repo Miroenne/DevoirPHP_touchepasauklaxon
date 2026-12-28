@@ -222,9 +222,10 @@ $caption ??= '';
                             'action' => '/agencyModal'
 
                         ]); ?>
-                        <form action="/deleteTrip" method='POST' class="d-inline-block ms-2">
+                        <form action="/deleteAgency" method='POST' class="d-inline-block ms-2">
                             <button type="submit" class="<?= $lineNb % 2 === 0 ? 'pair' : 'impair' ?>">
-                                <input type="hidden" name="id" value=<?= $agency->getId() ?>>
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrfToken']) ?>">
+                                <input type="hidden" name="agencyId" value=<?= $agency->getId() ?>>
                                 <img src="/img/poubelle.png" alt="Trash icon">
                             </button>
                         </form>
