@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\DTO\TripDetails;
 use App\Services\{UserService, AgencyService, TripService};
 use App\Exceptions\{
     UnthorizedException,
@@ -38,28 +39,6 @@ class ViewController
         } finally {
             ob_end_clean();
         }
-    }
-
-    private function renderAgencies(User $currentUser, string $message): string
-    {
-        return $this->render('dashboard', [
-            'agencies' => (new AgencyService())->findAllService(),
-            'currentUser' => $currentUser,
-            'displayType' => 'agencies',
-            'flash' => ['type' => 'light', 'message' => $message]
-        ]);
-    }
-
-    private function renderTrips(User $currentUser, string $message): string
-    {
-        return $this->render('dashboard', [
-            'trips' => (new TripService())->findAllService(),
-            'agencies' => (new AgencyService())->findAllService(),
-            'currentUser' => $currentUser,
-            'displayType' => 'trips',
-            'caption' => 'Liste des trajets',
-            'flash' => ['type' => 'light', 'message' => $message]
-        ]);
     }
 
     private function userCheck(): ?User
@@ -121,11 +100,25 @@ class ViewController
         );
 
         $service = new TripService();
-        if ($_POST['tripId'] === '') {
-            $service->createService($trip, $currentUser->getId());
-        } else {
-            $service->updateService($trip, $currentUser->getId());
+
+        try {
+            if ($_POST['tripId'] === '') {
+                $service->createService($trip, $currentUser->getId());
+            } else {
+                $service->updateService($trip, $currentUser->getId());
+            }
+            $message = $_POST['flashMessage'];
+        } catch (\RuntimeException $e) {
+            $message = match (true) {
+                $e instanceof InvalidCredentialsException,
+                $e instanceof UnthorizedException => "Connexion requise",
+                $e instanceof ForbiddenException => "Action réservée aux administrateurs ou à l'auteur",
+                $e instanceof InvalidArgumentException => "Entrée(s) invalide(s)",
+                $e instanceof ResourceNotFoundException => "Trajet introuvable",
+                default => "Une erreur est survenue, enregistrement impossible",
+            };
         }
+
 
 
 
@@ -134,7 +127,7 @@ class ViewController
             return $this->render('dashboard', [
                 'trips' => (new TripService())->findAllService(),
                 'currentUser' => $currentUser,
-                'flash' => ['type' => 'light', 'message' => $_POST['flashMessage']],
+                'flash' => ['type' => 'light', 'message' => $message],
                 'displayType' => $displayType,
                 'caption' => 'Liste des trajets'
             ]);
@@ -143,7 +136,7 @@ class ViewController
         return $this->render('dashboard', [
             'trips' => (new TripService())->findAvailablesTripsService(),
             'currentUser' => $currentUser,
-            'flash' => ['type' => 'light', 'message' => $_POST['flashMessage']],
+            'flash' => ['type' => 'light', 'message' => $message],
             'displayType' => $displayType,
             'caption' => 'Trajets proposés'
         ]);
@@ -189,16 +182,19 @@ class ViewController
                 $e instanceof UnthorizedException => 'Connexion requise',
                 $e instanceof ForbiddenException => 'Action réservée aux administrateurs',
                 $e instanceof InvalidArgumentException => "Le nom de l'agence est invalide",
-                // An update that changes no row also throws ResourceNotFoundException
                 $e instanceof ResourceNotFoundException => 'Agence introuvable ou aucune modification apportée',
-                // SQLSTATE 23000: the agency name must be unique
                 $e instanceof \PDOException && $e->getCode() === '23000'
                 => 'Une agence porte déjà ce nom',
                 default => 'Une erreur est survenue, enregistrement impossible',
             };
         }
 
-        return $this->renderAgencies($currentUser, $message);
+        return $this->render('dashboard', [
+            'agencies' => (new AgencyService())->findAllService(),
+            'currentUser' => $currentUser,
+            'displayType' => 'agencies',
+            'flash' => ['type' => 'light', 'message' => $message]
+        ]);
     }
 
     public function test(): string
@@ -363,6 +359,8 @@ class ViewController
     public function deleteTrip(): string
     {
         $currentUser = $this->userCheck();
+        $trip = (new TripService())->findByIdService($_POST['tripId']);
+        $authorId = $trip->author->getId();
 
         if (!$currentUser) {
             return $this->render('dashboard', [
@@ -377,11 +375,11 @@ class ViewController
             ]);
         }
 
-        if ($currentUser->getIsAdmin() !== true) {
+        if ($currentUser->getIsAdmin() !== true || $currentUser->getId() !== $authorId) {
             return $this->render('dashboard', [
                 'flash' => [
                     'type' => 'light',
-                    'message' => 'Accès réservé aux administrateurs.'
+                    'message' => "Accès réservé aux administrateurs ou à l'auteur du trajet."
                 ],
                 'currentUser' => $currentUser,
                 'trips' => (new TripService())->findAvailablesTripsService(),
@@ -402,7 +400,23 @@ class ViewController
             };
         }
 
-        return $this->renderTrips($currentUser, $message);
+        if ($currentUser->getIsAdmin() !== true) {
+            return $this->render('dashboard', [
+                'trips' => (new TripService())->findAvailablesTripsService(),
+                'agencies' => (new AgencyService())->findAllService(),
+                'currentUser' => $currentUser,
+                'displayType' => 'trips',
+                'caption' => "Trajets proposés"
+            ]);
+        }
+
+        return $this->render('dashboard', [
+            'trips' => (new TripService())->findAllService($currentUser->getId()),
+            'agencies' => (new AgencyService())->findAllService(),
+            'currentUser' => $currentUser,
+            'displayType' => 'trips',
+            'caption' => "Liste des trajets"
+        ]);
     }
 
     public function deleteAgency(): string
@@ -449,6 +463,11 @@ class ViewController
             };
         }
 
-        return $this->renderAgencies($currentUser, $message);
+        return $this->render('dashboard', [
+            'agencies' => (new AgencyService())->findAllService(),
+            'currentUser' => $currentUser,
+            'displayType' => 'agencies',
+            'flash' => ['type' => 'light', 'message' => $message]
+        ]);
     }
 }

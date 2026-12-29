@@ -6,6 +6,7 @@
  * @var string                          $action
  * @var \App\Models\Agency              $agency
  * @var \App\Models\User                $author
+ * @var \App\Models\User                $user
  * @var int                             $places
  * @var list<\App\Models\Agency>        $agencies
  * @var \App\DTO\TripDetails            $trip
@@ -15,6 +16,7 @@ $id ??= '';
 $type ??= '';
 $action ??= '';
 $author ??= null;
+$user ??= null;
 $places ??= 0;
 $agencies ??= [];
 $agency ??= null;
@@ -129,22 +131,42 @@ $tripArrivalAgency ??= null;
                         </div>
                     </form>
 
-                <?php elseif ($type === 'userCreate'): ?>
+                <?php elseif ($type === 'userCreate' || $type === 'userUpdate'): ?>
                     <form action="<?= htmlspecialchars($action) ?>">
-                        <div>
-                            <input type="text" class="form-control">
+                        <div class="container text-center mt-3">
+                            <div class="container w-75 text-start">
+                                <label class="form-label" for="firstName">Prénom</label>
+                                <input type="text" class="form-control" id="firstName"
+                                    value="<?= $user ? htmlspecialchars($user->getfirstName()) : '' ?>">
+                            </div>
                         </div>
-                        <div>
-                            <input type="text" class="form-control">
+                        <div class="container text-center mt-3">
+                            <div class="container w-75 text-start">
+                                <label class="form-label" for="lastName">Nom</label>
+                                <input type="text" class="form-control" id="lastName"
+                                    value="<?= $user ? htmlspecialchars($user->getlastName()) : '' ?>">
+                            </div>
                         </div>
-                        <div>
-                            <input type="text" class="form-control">
+                        <div class="container text-center mt-3">
+                            <div class="container w-75 text-start">
+                                <label class="form-label" for="email">Email</label>
+                                <input type="email" class="form-control" id="email" required
+                                    value="<?= $user ? htmlspecialchars($user->getEmail()) : '' ?>">
+                            </div>
                         </div>
-                        <div>
-                            <input type="text" class="form-control">
+                        <div class="container text-center mt-3">
+                            <div class="container w-75 text-start">
+                                <label class="form-label" for="phoneNumber">Téléphone</label>
+                                <input type="text" class="form-control" id="phoneNumber"
+                                    value="<?= $user ? htmlspecialchars($user->getPhoneNumber()) : '' ?>">
+                            </div>
                         </div>
-                        <div>
-                            <input type="text" class="form-control">
+                        <div class="container text-center mt-3">
+                            <div class="container w-75 text-start">
+                                <label class="form-check-label" for="isAdmin">Administrateur</label>
+                                <input type="checkbox" class="form-check-input" id="isAdmin" value="1"
+                                    <?php if ($user && $user->getIsAdmin() === true): ?> checked <?php endif; ?>>
+                            </div>
                         </div>
                         <div>
                             <input type="hidden" name='password' class="form-control">

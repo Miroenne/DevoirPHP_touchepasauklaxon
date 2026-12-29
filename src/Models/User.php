@@ -111,16 +111,12 @@ class User extends Model implements JsonSerializable
 
     public function setIsAdmin(bool $isAdmin): void
     {
-        if (filter_var($isAdmin, FILTER_VALIDATE_BOOL)) {
-            $this->isAdmin = $isAdmin;
-        }
+        $this->isAdmin = $isAdmin;
     }
 
     public function setMustChangePassword(bool $mustChangePassword): void
     {
-        if (filter_var($mustChangePassword, FILTER_VALIDATE_BOOL)) {
-            $this->mustChangePassword = $mustChangePassword;
-        }
+        $this->mustChangePassword = $mustChangePassword;
     }
 
     public function getKeys(): array
@@ -132,8 +128,8 @@ class User extends Model implements JsonSerializable
             'phone_number',
             'email',
             'password_hash',
-            'must_change_password',
             'is_admin',
+            'must_change_password',
         ];
     }
 

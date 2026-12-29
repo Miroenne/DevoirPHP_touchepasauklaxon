@@ -30,7 +30,9 @@ $caption ??= '';
 
                 partial('modal', [
                     'id' => 'userCreate',
-                    'type' => 'userCreate'
+                    'type' => 'userCreate',
+                    'action' => '/userModal',
+                    'currentUser' => $currentUser
                 ]);
 
             elseif ($displayType === 'trips'): ?>
@@ -129,12 +131,14 @@ $caption ??= '';
                     </td>
                     <td>
                         <button type="button" class="<?= $lineNb % 2 === 0 ? 'pair' : 'impair' ?>" data-bs-toggle='modal'
-                            data-bs-target='#tripUpdate-<?= htmlspecialchars($user->getId()) ?>'>
+                            data-bs-target='#userUpdate-<?= htmlspecialchars($user->getId()) ?>'>
                             <img src="/img/ecrivez.png" alt="Modification icon">
                         </button>
                         <?php partial('modal', [
-                            'id' => 'tripUpdate-' . $user->getId(),
-                            'type' => "tripUpdate",
+                            'id' => 'userUpdate-' . $user->getId(),
+                            'type' => "userUpdate",
+                            'user' => $user,
+                            'currentUser' => $currentUser
                         ]); ?>
                         <form action="/deleteTrip" method='POST' class="d-inline-block">
                             <button type="submit" class="<?= $lineNb % 2 === 0 ? 'pair' : 'impair' ?>">
@@ -188,7 +192,8 @@ $caption ??= '';
 
                                     ]); ?>
                                     <form action="/deleteTrip" method='POST' class="d-inline-block">
-                                        <input type="hidden" name="tripId" value=<?= $trip->trip->getId() ?>>
+                                        <input type="hidden" name="tripId" value="<?= htmlspecialchars($trip->trip->getId()) ?>">
+                                        <input type="hidden" name="authorId" value="<?= htmlspecialchars($trip->author->getId()) ?>">
                                         <input type="hidden" name="userId" value="<?= htmlspecialchars($_SESSION['userId']) ?>">
                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrfToken']) ?>">
                                         <button type="submit" class="<?= $lineNb % 2 === 0 ? 'pair' : 'impair' ?>">
